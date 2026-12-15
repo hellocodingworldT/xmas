@@ -1353,8 +1353,8 @@ function enableSeek(vid){return;
 }
 // ---------- cheer: stickers + comments (stored in the teacher's Google Sheet via Apps Script) ----------
 // Comments post at once. The teacher hides one later by ticking 숨기기 in the sheet.
-const CHEER_API="https://script.google.com/macros/s/AKfycbxJXfuYLhSmHD6aX6exVeGoc9aHzErwfS-yRivmKsNymexUcYX6pP5uDJ6IDC1BO81n/exec";
-const STICKERS=[["heart","❤️"],["good","👍"],["star","⭐"],["tree","🎄"]];
+const CHEER_API="https://script.google.com/macros/s/AKfycby9TbrCK6HWkM0gPOJhHGvINKelYT-hnNTXM3EKefBK7mVmoQFSnsrqEYrvuMp8sBGJ/exec";
+const STICKERS=[["heart","❤️"],["good","👍"],["smile","😊"],["wow","😮"],["clap","👏"]];
 let cheer={comments:[],stickers:{}},cheerW=null,cheerLoaded=false;
 const BAD=["씨발","시발","ㅅㅂ","ㅆㅂ","씨빨","시바","병신","ㅂㅅ","븅신","개새","새끼","ㅅㄲ","지랄","ㅈㄹ","좆","존나","졸라","ㅈㄴ","꺼져","닥쳐","미친","ㅁㅊ","등신","찐따","죽어","죽여","싸가지","fuck","shit","bitch"];
 function cheerProblem(name,text){
