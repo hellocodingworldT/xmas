@@ -469,7 +469,7 @@ body.touch .help{display:none}
 <div class="veil" id="letterVeil" hidden>
   <div class="panel modal letter" role="dialog" aria-modal="true" aria-labelledby="lTitle">
     <div class="modal-head">
-      <div class="tabs" role="tablist">
+      <div class="tabs" role="tablist" hidden>
         <button role="tab" id="tabIntro" aria-selected="true">전시회 소개</button>
         <button role="tab" id="tabLetter" aria-selected="false">학부모님께 드리는 편지</button>
       </div>
@@ -501,8 +501,8 @@ body.touch .help{display:none}
  },
  "letter": {
   "title": "학부모님께 드리는 편지",
-  "body": "학부모님, 안녕하세요.\n\n올 한 해도 아이들을 믿고 맡겨 주셔서 진심으로 감사드립니다.\n\n처음 코딩을 시작할 때 블록 하나 옮기는 것도 어려워하던 아이들이, 이제는 스스로 문제를 찾고, 오류를 고치고, 친구들 앞에서 자기 작품을 설명할 수 있게 되었습니다. 전시된 작품 하나하나에는 여러 번 고치고 다시 해 본 시간이 담겨 있습니다.\n\n작품을 보시고 아이에게 “어떻게 만들었어?”, “어디가 제일 어려웠어?” 하고 물어봐 주세요. 결과보다 과정을 궁금해해 주시는 것이 아이들에게 가장 큰 응원이 됩니다.\n\n따뜻하고 행복한 연말 보내시고, 새해에도 아이들과 함께 즐겁게 배워 가겠습니다.\n\n메리 크리스마스!",
-  "sign": "헬로코딩월드 원장 드림"
+  "body": "안녕하세요, 헬로코딩월드 도영 선생님입니다.\n올 한 해도 아이들을 믿고 맡겨 주셔서 진심으로 감사드립니다.\n\n아이들과 프로젝트를 시작하면서 ‘아이들이 과연 잘 해낼 수 있을까? 하기 싫어하면 어쩌지?’ 하는 걱정을 했었는데요.\n제 걱정이 무색할 만큼 잘해 주었답니다.\n물론 아이디어를 내는 과정, 실제로 코딩을 하고 발표 PPT를 만들어 발표하는 과정에서 아이들마다 어려워하는 부분이 한 가지씩은 꼭 있었답니다. 그럼에도 그 과정을 함께 건너가 볼 수 있어서 참 좋았습니다.\n\n아이들과 전시 작품을 보시면서 신기해해 주시고 기특해해 주시면 아이들에게 큰 힘이 되리라 생각합니다.\n\n빠르게 변화하는 세상 속에서 스스로 생각하는 힘과 그 생각을 세상으로 꺼내 보는 힘은 더더욱 중요해지리라 생각합니다.\n새해에도 아이들과 이런 힘을 키워 갈 수 있도록 즐겁게 수업하겠습니다.\n감사합니다!\n메리 크리스마스 ❤️",
+  "sign": ""
  },
  "rooms": [
   {
@@ -1938,7 +1938,8 @@ function renderLetter(){
   const sign=document.getElementById("lSign");sign.textContent=letterTab==="letter"?(LETTER.sign||""):"";sign.hidden=letterTab!=="letter"||!LETTER.sign;
 }
 function openLetter(tab){
-  letterTab=tab||"intro";closeWork();closeDrawer();keys.clear();
+  letterTab="letter";closeWork(); // only the teacher's letter is shown (no intro tab)
+  closeDrawer();keys.clear();
   renderLetter();letterVeil.hidden=false;markLetterSeen();
   document.getElementById("letterClose").focus();
 }
