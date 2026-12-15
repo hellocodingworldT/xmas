@@ -282,6 +282,8 @@ body.touch .help{display:none}
 #mForm .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #mMsg{font-size:12.5px;color:var(--muted)}#mMsg.err{color:var(--danger)}
 
+.sdg{align-self:flex-start;background:var(--panel-2);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700}
+#mDesc{line-height:1.55}
 </style>
 
 <div id="scene" tabindex="0" aria-label="3D 전시관. 방향키나 WASD로 걸어 다니고, 액자를 누르면 작품이 열려요."></div>
@@ -336,6 +338,7 @@ body.touch .help{display:none}
         <span class="room-tag" id="mRoom"></span>
         <h2 id="mTitle"></h2>
         <span class="who" id="mWho"></span>
+        <span class="sdg" id="mSdg" hidden></span>
         <p id="mDesc"></p>
         <div class="actions" id="mActions"></div>
 <section class="cheer" id="mCheer" hidden>
@@ -1355,13 +1358,14 @@ document.getElementById("mForm").addEventListener("submit",e=>{
 });
 loadCheer();
 
+const STORIES={"w-leeyongdae": {"sdg": ["4. 양질의 교육"], "line": "공부를 정해진 시간만큼 하면 간식을 주는 기계를 만들었습니다."}, "w-yootaerin": {"sdg": ["3. 건강과 웰빙"], "line": "평소에 공부를 할 때 체계적으로 시간을 관리하기가 어려워서 이 프로젝트를 만들게 되었습니다."}, "w-leeseoyun": {"sdg": ["3. 건강과 웰빙", "17. 목표 달성을 위한 파트너십"], "line": "동생이 포켓몬 카드를 많이 모으는데 종류 별로 몇 개 있는지도 모르고 굴러다니는 포켓몬 카드가 많아서 몇 개 있는지 정리해주려는 목적으로 이 프로젝트를 하게 되었다."}, "w-kimjaeyul": {"sdg": ["10. 불평등 감소", "14. 수생태계 보전"], "line": "사진을 찍으면 무슨 물고기인지 알려주고 저장해주는 앱을 만들면 좋겠다고 생각했습니다."}, "w-choijieun": {"sdg": ["12. 책임 있는 소비와 생산", "17. 목표 달성을 위한 파트너십"], "line": "햄스터 유기 사건이 너무 많고 작다고 해서 생명임에도 구매가 쉬워 더욱 버리는 것도 쉬워서 그 일들을 조금이라도 고치고 작은 생명도 소중하다는 것을 알려주기 위해"}, "w-jangeunhyuk": {"sdg": ["3. 건강과 웰빙"], "line": "이 프로그램을 통해서 운동을 너무 지나치게 하는 친구들은 운동시간을 조절하고 운동을 너무 적게 하는 친구들은 운동시간을 늘릴 수 있기를 기대합니다."}, "w-choidonggyun": {"sdg": ["8. 양질의 일자리와 경제성장", "9. 산업, 혁신, 사회기반 시설"], "line": "농사를 지을 때 씨를 심는 게 너무 번거로워서 빈 땅에 자동으로 씨를 심을 수 있는 장치를 만들고 싶었다."}, "ex1": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "쉼터나 밀폐된 공간에서는 담배를 안 피면 좋겠다."}, "w-hyeonkangwoo": {"sdg": ["10. 불평등 감소", "11. 지속가능한 도시와 지역사회"], "line": "내가 그네 타는 것을 좋아하는데 앞 사람이 그네를 너무 오래 타서 그네를 못 탔던 경험이 있다."}, "w-kimeungyeol": {"sdg": ["3. 건강과 웰빙"], "line": "밤에 잠을 자다가 밖에서 컵이 깨지는 소리가 들려서 나가보니 우리 집 고양이가 컵을 깬 일이 있었다."}, "w-leejiho": {"sdg": ["13. 기후행동", "14. 수생태계 보전"], "line": "이 프로젝트를 만든 이유는 전 세계가 요즘에 지구 온난화가 심해서 일회용품 사용을 줄이려고 이 프로젝트를 만들었다."}, "w-kimriel": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "우리 모두가 쓰레기를 바르게 버리는 세상을 만들기 위해 이 지니어스 쓰레기통을 만들었습니다."}, "w-joyejun": {"sdg": ["3. 건강과 웰빙", "16. 평화, 정의, 강력한 제도"], "line": "내가 키우는 강아지를 주인공으로 하는 게임을 만들고 싶었다. 왜냐하면 이 게임을 하면서 동물을 더 사랑할 수 있을 것 같았다."}, "w-johaesang": {"sdg": ["4. 양질의 교육", "11. 지속가능한 도시와 지역사회"], "line": "내가 다니는 도서관이 시끄러워서 조용히 책을 볼 수 있게 하고 싶었다."}, "w-songeunchae": {"sdg": ["3. 건강과 웰빙"], "line": "운동을 재미있게 할 수 있는 게임을 만들고 싶었습니다. 게임이 재미있어서 운동을 매일매일 하면 건강할 것 같았습니다."}, "ex5": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "건널목에서 어린이, 노약자, 장애인은 건너는데 시간이 오래 걸린다."}, "w-wonchanyoung": {"sdg": ["6. 깨끗한 물과 위생"], "line": "사람들이 손을 깨끗이 씻어서 사람들이 감기와 독감 같은 질병을 예방 할 수 있으면 좋겠습니다."}, "ex3": {"sdg": ["14. 수생태계 보전"], "line": "사람들이 우리나라에서 사는 토종 물고기에 대하여 잘 모르는 게 아쉬웠습니다."}, "w-baekunhyuk": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "밤에 놀이터에서 노는데 너무 어두워서 불편했다. 알고 보니 저층부 아파트에 사는 사람들이 눈이 부시는 문제가 있어서 밝게 가로등을 켤 수 없다는 걸 알았다."}};
 function openWork(i){
   const f=frames[i];if(!f)return;current=i;const w=f.work,r=f.room,yid=youtubeId(w.youtube),vs=videoSrc(w);
   keys.clear();
   const mRoom=document.getElementById("mRoom");mRoom.textContent=r.name;mRoom.style.background=r.color;
   document.getElementById("mTitle").textContent=w.title;
   document.getElementById("mWho").textContent=`${shownName(w)} · ${w.grade}`;
-  document.getElementById("mDesc").textContent=w.desc||"";
+  {const st=STORIES[w.id]||{},tag=document.getElementById("mSdg");document.getElementById("mDesc").textContent=st.line?"“"+st.line+"”":(w.desc||"");tag.textContent=st.sdg&&st.sdg.length?"🏷 UN 목표 · "+st.sdg.map(x=>x.replace(/^\d+\.\s*/,"")).join(", "):"";tag.hidden=!tag.textContent;}
   const stage=document.getElementById("mStage"),ts=thumbSrc(w),ds=demoSrc(w);
   if(vs&&ds){
     stage.innerHTML=`<div class="vtabs" role="tablist" aria-label="영상 고르기">
