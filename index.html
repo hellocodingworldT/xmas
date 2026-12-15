@@ -318,6 +318,7 @@ body.touch .help{display:none}
   <button id="btnNext" class="primary">다음 작품 →</button>
   <button id="btnLobby">로비</button>
   <button id="btnLetter">💌 편지</button>
+  <button id="btnMusic" aria-pressed="true">🔊 캐롤</button>
   <a id="adminLink" class="navlink" href="#admin" hidden>⚙ 관리 페이지</a>
 </nav>
 
@@ -675,7 +676,7 @@ body.touch .help{display:none}
    "note": "퓨처비 대회에 낸 아이디어 작품이에요. 도영이의 발표 영상은 게임존의 ‘커비의 모험’에서 볼 수 있어요.",
    "student": "유도영",
    "grade": "초2",
-   "desc": "건널목에서 어린이, 노약자, 장애인은 건너는데 시간이 오래 걸린다. 그래서 신호등에 카메라를 설치하고 장애인이나 어린이나 노약자는 자동차 신호등에 신호를 바꿔서 자동차들이 좀 더 조심히 달릴 수 있게 하고 싶다.",
+   "desc": "건널목에서 어린이, 노약자, 장애인은 건너는데 시간이 오래 걸린다. 그래서 신호등에 카메라를 설치하고 장애인이나 어린이나 노약자는 자동차 신호등에 신호를 바꿔서 자동차들이 좀 더 조심히 달릴 수 있게 하고 싶다. 아이나 장애인이 신호등 앞에 있을 때는 자동차가 더 조심하라는 의미로 노란불 대신 분홍색 불이 켜진다.",
    "demoAsset": "a20c0b1dd7bf49a0dfccfe2de1bc2e96",
    "thumbAsset": "03d80f73c3d5137ac2a2bc87a60d9765"
   },
@@ -922,7 +923,7 @@ sun.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);Object.assign(sun.shad
 
 const isTouch=matchMedia("(pointer:coarse)").matches;
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
-// Each room is 16 wide; a room marked "large" is 24 wide and gets a double-sided panel in the middle.
+// Each room is 16 wide; a room marked "large" is 24 wide. Every room has a round bench in the middle.
 const RW=16,RW_LARGE=24,RD=16,LD=12,H=4.6,T=0.3;
 const roomW=r=>r.large?RW_LARGE:RW;
 const TOTAL_W=ROOMS.reduce((a,r)=>a+roomW(r),0);
@@ -930,16 +931,14 @@ const X0=-TOTAL_W/2,X1=TOTAL_W/2;
 const colliders=[];
 let roomCursor=X0;
 const rooms=ROOMS.map(r=>{const x0=roomCursor,w=roomW(r);roomCursor+=w;return {...r,x0,x1:x0+w,cx:x0+w/2};});
-const PANEL_Z=-8,PANEL_LEN=10.4;
-// Frame spots in fill order: back wall, side walls, front wall (either side of the door), then the middle panel.
+// Frame spots in fill order: back wall, side walls, then the front wall (either side of the door).
 // Each spot is [x, z, normalX, normalZ]; the normal points into the room.
 function slotsOf(r){
   const w=r.x1-r.x0,half=w/2,out=[];
   const nb=Math.floor((w-1)/5);
   for(let i=0;i<nb;i++)out.push([r.cx+(i-(nb-1)/2)*5,-RD+T/2,0,1]);
-  out.push([r.x0+T/2,-13,1,0],[r.x1-T/2,-13,-1,0],[r.x0+T/2,-3,1,0],[r.x1-T/2,-3,-1,0]);
+  out.push([r.x0+T/2,-13,1,0],[r.x1-T/2,-13,-1,0]);if(r.x1>=X1-0.01)out.push([r.x1-T/2,-7.5,-1,0]);if(r.x0<=X0+0.01)out.push([r.x0+T/2,-7.5,1,0]);out.push([r.x0+T/2,-3,1,0],[r.x1-T/2,-3,-1,0]);
   for(let d=4.7;d+2.2<=half-0.2;d+=4.8)out.push([r.cx-d,-T/2,0,-1],[r.cx+d,-T/2,0,-1]);
-  if(r.large)for(const dx of [-2.6,2.6])out.push([r.cx+dx,PANEL_Z+0.15,0,1],[r.cx+dx,PANEL_Z-0.15,0,-1]);
   return out;
 }
 const capOf=id=>{const r=rooms.find(x=>x.id===id);return r?slotsOf(r).length:0;};
@@ -983,14 +982,10 @@ function buildWorld(){
     const s1=new THREE.Mesh(new THREE.PlaneGeometry(6,0.88),new THREE.MeshBasicMaterial({map:signTex}));s1.position.set(r.cx,4.0,-RD+T/2+0.03);scene.add(s1);
     const s2=new THREE.Mesh(new THREE.PlaneGeometry(4.6,0.68),new THREE.MeshBasicMaterial({map:signTex}));s2.position.set(r.cx,3.55,T/2+0.03);scene.add(s2);
     for(const z of [-4,-12]){const b=new THREE.Mesh(new THREE.BoxGeometry(r.x1-r.x0,0.3,0.4),beamMat);b.position.set(r.cx,H+0.15,z);b.castShadow=true;scene.add(b);}
-    if(r.large){ // free-standing double-sided display panel
-      const p=new THREE.Mesh(new THREE.BoxGeometry(PANEL_LEN,3.4,T),wallMat);p.position.set(r.cx,1.7,PANEL_Z);p.castShadow=p.receiveShadow=true;scene.add(p);
-      const base=new THREE.Mesh(new THREE.BoxGeometry(PANEL_LEN+0.1,0.5,T+0.12),wainMat);base.position.set(r.cx,0.25,PANEL_Z);scene.add(base);
-      const top=new THREE.Mesh(new THREE.BoxGeometry(PANEL_LEN+0.2,0.12,T+0.2),new THREE.MeshStandardMaterial({color:r.color,roughness:.6}));top.position.set(r.cx,3.46,PANEL_Z);scene.add(top);
-      addBlock(r.cx,PANEL_Z,PANEL_LEN+0.2,T+0.3);
-    }else{
-      const bench=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,0.45,40),new THREE.MeshStandardMaterial({color:r.color,roughness:.6}));
-      bench.position.set(r.cx,0.225,-7.5);bench.castShadow=bench.receiveShadow=true;scene.add(bench);addBlock(r.cx,-7.5,2.2,2.2);
+    { // round bench in the middle of every room (the large room is a little bigger, so its bench is too)
+      const br=r.large?1.4:1.1;
+      const bench=new THREE.Mesh(new THREE.CylinderGeometry(br,br,0.45,40),new THREE.MeshStandardMaterial({color:r.color,roughness:.6}));
+      bench.position.set(r.cx,0.225,-7.5);bench.castShadow=bench.receiveShadow=true;scene.add(bench);addBlock(r.cx,-7.5,br*2,br*2);
     }
   });
   for(let x=X0;x<=X1;x+=8){const b=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.3,LD),beamMat);b.position.set(x,H+0.15,LD/2);b.castShadow=true;scene.add(b);}
@@ -1268,6 +1263,67 @@ document.getElementById("drawerClose").onclick=closeDrawer;
 document.getElementById("btnNext").onclick=()=>goFrame(current+1,false);
 document.getElementById("btnLobby").onclick=()=>{current=-1;flyTo(SPAWN);};
 
+// ---------- background carols (music box) ----------
+// Old carol tunes (public domain) played as a music box with Web Audio, so no recording or file is needed.
+// Browsers allow sound only after a click or key press, so it starts on the first one.
+// It goes quiet while a work's window or the admin page is open, and while the tab is hidden.
+const bgm=(()=>{
+  const SONGS=[
+    {unit:0.32,notes:"E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:.5 E5:4 F5 F5 F5:1.5 F5:.5 F5 E5 E5 E5:.5 E5:.5 E5 D5 D5 E5 D5:2 G5:2 E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:.5 E5:4 F5 F5 F5:1.5 F5:.5 F5 E5 E5 E5:.5 E5:.5 G5 G5 F5 D5 C5:4"}, // Jingle Bells
+    {unit:0.3,notes:"G5:3 A5 G5:2 E5:6 G5:3 A5 G5:2 E5:6 D6:4 D6:2 B5:6 C6:4 C6:2 G5:6 A5:4 A5:2 C6:3 B5 A5:2 G5:3 A5 G5:2 E5:6 A5:4 A5:2 C6:3 B5 A5:2 G5:3 A5 G5:2 E5:6 D6:4 D6:2 F6:3 D6 B5:2 C6:6 E6:6 C6:3 G5 E5:2 G5:3 F5 D5:2 C5:12"}, // Silent Night
+    {unit:0.36,notes:"G4 C5 C5:.5 D5:.5 C5:.5 B4:.5 A4 A4 A4 D5 D5:.5 E5:.5 D5:.5 C5:.5 B4 G4 G4 E5 E5:.5 F5:.5 E5:.5 D5:.5 C5 A4 G4:.5 G4:.5 A4 D5 B4 C5:3"} // We Wish You a Merry Christmas
+  ];
+  const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11},VOL=0.16;
+  const songs=SONGS.map(s=>({unit:s.unit,seq:s.notes.split(/\s+/).map(t=>{const [n,b]=t.split(":"),m=/^([A-G])(\d)$/.exec(n);
+    return {f:m?440*Math.pow(2,(SEMI[m[1]]+12*(+m[2]+1)-69)/12):0,b:b?+b:1};})}));
+  const btn=document.getElementById("btnMusic"),holds=new Set();
+  let on=true;try{on=localStorage.getItem("exhibit-music")!=="off";}catch{}
+  let ac=null,master=null,song=0,idx=0,next=0;
+  function pluck(f,t,len){
+    const end=t+Math.max(0.7,len*2.2),g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(1,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,end);g.connect(master);
+    for(const [mul,amp] of [[1,0.7],[2,0.22],[4,0.06]]){
+      const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f*mul;a.gain.value=amp;o.connect(a);a.connect(g);o.start(t);o.stop(end+0.05);}
+  }
+  function tick(){
+    if(!ac||ac.state!=="running")return;
+    if(next<ac.currentTime)next=ac.currentTime+0.1;
+    while(next<ac.currentTime+0.5){
+      const s=songs[song],n=s.seq[idx],len=n.b*s.unit;
+      if(n.f)pluck(n.f,next,len);
+      next+=len;idx++;
+      if(idx>=s.seq.length){idx=0;song=(song+1)%songs.length;next+=1.6;}
+    }
+  }
+  const playing=()=>on&&!holds.size;
+  function label(){if(!btn)return;btn.textContent=on?"🔊 캐롤":"🔇 캐롤";btn.setAttribute("aria-pressed",String(on));btn.title=on?"캐롤 끄기":"캐롤 켜기";}
+  function apply(){
+    label();if(!ac)return;
+    const t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);
+    if(playing()){master.gain.linearRampToValueAtTime(VOL,t+0.8);ac.resume().then(tick).catch(()=>{});}
+    else{master.gain.linearRampToValueAtTime(0,t+0.4);setTimeout(()=>{if(ac&&!playing())ac.suspend().catch(()=>{});},450);}
+  }
+  function start(){
+    if(ac||!on)return;
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    try{ac=new AC();}catch{ac=null;return;}
+    master=ac.createGain();master.gain.value=0;
+    const echo=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();echo.delayTime.value=0.27;fb.gain.value=0.28;wet.gain.value=0.35;
+    master.connect(ac.destination);master.connect(echo);echo.connect(fb);fb.connect(echo);echo.connect(wet);wet.connect(ac.destination);
+    next=ac.currentTime+0.2;setInterval(tick,100);apply();
+  }
+  // some phones ignore the first gesture, so keep trying on later ones until the sound is running
+  const GESTURES=["pointerdown","keydown","touchend"];
+  const kick=()=>{if(!ac)start();else if(playing()&&ac.state!=="running")apply();
+    if(ac&&ac.state==="running")GESTURES.forEach(e=>removeEventListener(e,kick,true));};
+  GESTURES.forEach(e=>addEventListener(e,kick,true));
+  if(btn)btn.onclick=()=>{on=!on;try{localStorage.setItem("exhibit-music",on?"on":"off");}catch{}if(on&&!ac)start();else apply();};
+  document.addEventListener("visibilitychange",()=>hold("hidden",document.hidden));
+  function hold(k,v){if(v)holds.add(k);else holds.delete(k);apply();}
+  label();
+  return {hold};
+})();
+
 // ---------- work modal ----------
 const veil=document.getElementById("veil");
 // The file server sends a video only from the start, so jumping ahead fails. The first time someone jumps,
@@ -1358,7 +1414,7 @@ document.getElementById("mForm").addEventListener("submit",e=>{
 });
 loadCheer();
 
-const STORIES={"w-leeyongdae": {"sdg": ["4. 양질의 교육"], "line": "공부를 정해진 시간만큼 하면 간식을 주는 기계를 만들었습니다."}, "w-yootaerin": {"sdg": ["3. 건강과 웰빙"], "line": "평소에 공부를 할 때 체계적으로 시간을 관리하기가 어려워서 이 프로젝트를 만들게 되었습니다."}, "w-leeseoyun": {"sdg": ["3. 건강과 웰빙", "17. 목표 달성을 위한 파트너십"], "line": "동생이 포켓몬 카드를 많이 모으는데 종류 별로 몇 개 있는지도 모르고 굴러다니는 포켓몬 카드가 많아서 몇 개 있는지 정리해주려는 목적으로 이 프로젝트를 하게 되었다."}, "w-kimjaeyul": {"sdg": ["10. 불평등 감소", "14. 수생태계 보전"], "line": "사진을 찍으면 무슨 물고기인지 알려주고 저장해주는 앱을 만들면 좋겠다고 생각했습니다."}, "w-choijieun": {"sdg": ["12. 책임 있는 소비와 생산", "17. 목표 달성을 위한 파트너십"], "line": "햄스터 유기 사건이 너무 많고 작다고 해서 생명임에도 구매가 쉬워 더욱 버리는 것도 쉬워서 그 일들을 조금이라도 고치고 작은 생명도 소중하다는 것을 알려주기 위해"}, "w-jangeunhyuk": {"sdg": ["3. 건강과 웰빙"], "line": "이 프로그램을 통해서 운동을 너무 지나치게 하는 친구들은 운동시간을 조절하고 운동을 너무 적게 하는 친구들은 운동시간을 늘릴 수 있기를 기대합니다."}, "w-choidonggyun": {"sdg": ["8. 양질의 일자리와 경제성장", "9. 산업, 혁신, 사회기반 시설"], "line": "농사를 지을 때 씨를 심는 게 너무 번거로워서 빈 땅에 자동으로 씨를 심을 수 있는 장치를 만들고 싶었다."}, "ex1": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "쉼터나 밀폐된 공간에서는 담배를 안 피면 좋겠다."}, "w-hyeonkangwoo": {"sdg": ["10. 불평등 감소", "11. 지속가능한 도시와 지역사회"], "line": "내가 그네 타는 것을 좋아하는데 앞 사람이 그네를 너무 오래 타서 그네를 못 탔던 경험이 있다."}, "w-kimeungyeol": {"sdg": ["3. 건강과 웰빙"], "line": "밤에 잠을 자다가 밖에서 컵이 깨지는 소리가 들려서 나가보니 우리 집 고양이가 컵을 깬 일이 있었다."}, "w-leejiho": {"sdg": ["13. 기후행동", "14. 수생태계 보전"], "line": "이 프로젝트를 만든 이유는 전 세계가 요즘에 지구 온난화가 심해서 일회용품 사용을 줄이려고 이 프로젝트를 만들었다."}, "w-kimriel": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "우리 모두가 쓰레기를 바르게 버리는 세상을 만들기 위해 이 지니어스 쓰레기통을 만들었습니다."}, "w-joyejun": {"sdg": ["3. 건강과 웰빙", "16. 평화, 정의, 강력한 제도"], "line": "내가 키우는 강아지를 주인공으로 하는 게임을 만들고 싶었다. 왜냐하면 이 게임을 하면서 동물을 더 사랑할 수 있을 것 같았다."}, "w-johaesang": {"sdg": ["4. 양질의 교육", "11. 지속가능한 도시와 지역사회"], "line": "내가 다니는 도서관이 시끄러워서 조용히 책을 볼 수 있게 하고 싶었다."}, "w-songeunchae": {"sdg": ["3. 건강과 웰빙"], "line": "운동을 재미있게 할 수 있는 게임을 만들고 싶었습니다. 게임이 재미있어서 운동을 매일매일 하면 건강할 것 같았습니다."}, "ex5": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "건널목에서 어린이, 노약자, 장애인은 건너는데 시간이 오래 걸린다."}, "w-wonchanyoung": {"sdg": ["6. 깨끗한 물과 위생"], "line": "사람들이 손을 깨끗이 씻어서 사람들이 감기와 독감 같은 질병을 예방 할 수 있으면 좋겠습니다."}, "ex3": {"sdg": ["14. 수생태계 보전"], "line": "사람들이 우리나라에서 사는 토종 물고기에 대하여 잘 모르는 게 아쉬웠습니다."}, "w-baekunhyuk": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "밤에 놀이터에서 노는데 너무 어두워서 불편했다. 알고 보니 저층부 아파트에 사는 사람들이 눈이 부시는 문제가 있어서 밝게 가로등을 켤 수 없다는 걸 알았다."}, "w-yoodoyoung-kirby": {"line": "평소에 좋아하는 커비 게임을 직접 만들어보았습니다.", "plain": true}, "w-leewoohyun": {"line": "집에서 애완동물을 키우는데 동물들마다 해줘야 하는 일을 까먹을 때가 있어서 오늘 해야 할 일을 알려주는 앱을 만들었어요.", "plain": true}};
+const STORIES={"w-leeyongdae": {"sdg": ["4. 양질의 교육"], "line": "공부를 정해진 시간만큼 하면 간식을 주는 기계를 만들었습니다."}, "w-yootaerin": {"sdg": ["3. 건강과 웰빙"], "line": "평소에 공부를 할 때 체계적으로 시간을 관리하기가 어려워서 이 프로젝트를 만들게 되었습니다."}, "w-leeseoyun": {"sdg": ["3. 건강과 웰빙", "17. 목표 달성을 위한 파트너십"], "line": "동생이 포켓몬 카드를 많이 모으는데 종류 별로 몇 개 있는지도 모르고 굴러다니는 포켓몬 카드가 많아서 몇 개 있는지 정리해주려는 목적으로 이 프로젝트를 하게 되었다."}, "w-kimjaeyul": {"sdg": ["10. 불평등 감소", "14. 수생태계 보전"], "line": "사진을 찍으면 무슨 물고기인지 알려주고 저장해주는 앱을 만들면 좋겠다고 생각했습니다."}, "w-choijieun": {"sdg": ["12. 책임 있는 소비와 생산", "17. 목표 달성을 위한 파트너십"], "line": "햄스터 유기 사건이 너무 많고 작다고 해서 생명임에도 구매가 쉬워 더욱 버리는 것도 쉬워서 그 일들을 조금이라도 고치고 작은 생명도 소중하다는 것을 알려주기 위해"}, "w-jangeunhyuk": {"sdg": ["3. 건강과 웰빙"], "line": "이 프로그램을 통해서 운동을 너무 지나치게 하는 친구들은 운동시간을 조절하고 운동을 너무 적게 하는 친구들은 운동시간을 늘릴 수 있기를 기대합니다."}, "w-choidonggyun": {"sdg": ["8. 양질의 일자리와 경제성장", "9. 산업, 혁신, 사회기반 시설"], "line": "농사를 지을 때 씨를 심는 게 너무 번거로워서 빈 땅에 자동으로 씨를 심을 수 있는 장치를 만들고 싶었다."}, "ex1": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "쉼터나 밀폐된 공간에서는 담배를 안 피면 좋겠다."}, "w-hyeonkangwoo": {"sdg": ["10. 불평등 감소", "11. 지속가능한 도시와 지역사회"], "line": "내가 그네 타는 것을 좋아하는데 앞 사람이 그네를 너무 오래 타서 그네를 못 탔던 경험이 있다."}, "w-kimeungyeol": {"sdg": ["3. 건강과 웰빙"], "line": "밤에 잠을 자다가 밖에서 컵이 깨지는 소리가 들려서 나가보니 우리 집 고양이가 컵을 깬 일이 있었다."}, "w-leejiho": {"sdg": ["13. 기후행동", "14. 수생태계 보전"], "line": "이 프로젝트를 만든 이유는 전 세계가 요즘에 지구 온난화가 심해서 일회용품 사용을 줄이려고 이 프로젝트를 만들었다."}, "w-kimriel": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "우리 모두가 쓰레기를 바르게 버리는 세상을 만들기 위해 이 지니어스 쓰레기통을 만들었습니다."}, "w-joyejun": {"sdg": ["3. 건강과 웰빙", "16. 평화, 정의, 강력한 제도"], "line": "내가 키우는 강아지를 주인공으로 하는 게임을 만들고 싶었다. 왜냐하면 이 게임을 하면서 동물을 더 사랑할 수 있을 것 같았다."}, "w-johaesang": {"sdg": ["4. 양질의 교육", "11. 지속가능한 도시와 지역사회"], "line": "내가 다니는 도서관이 시끄러워서 조용히 책을 볼 수 있게 하고 싶었다."}, "w-songeunchae": {"sdg": ["3. 건강과 웰빙"], "line": "운동을 재미있게 할 수 있는 게임을 만들고 싶었습니다. 게임이 재미있어서 운동을 매일매일 하면 건강할 것 같았습니다."}, "ex5": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "건널목에서 어린이, 노약자, 장애인은 건너는데 시간이 오래 걸린다. 아이나 장애인이 신호등 앞에 있을 때는 자동차가 더 조심하라는 의미로 노란불 대신 분홍색 불이 켜진다."}, "w-wonchanyoung": {"sdg": ["6. 깨끗한 물과 위생"], "line": "사람들이 손을 깨끗이 씻어서 사람들이 감기와 독감 같은 질병을 예방 할 수 있으면 좋겠습니다."}, "ex3": {"sdg": ["14. 수생태계 보전"], "line": "사람들이 우리나라에서 사는 토종 물고기에 대하여 잘 모르는 게 아쉬웠습니다."}, "w-baekunhyuk": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "밤에 놀이터에서 노는데 너무 어두워서 불편했다. 알고 보니 저층부 아파트에 사는 사람들이 눈이 부시는 문제가 있어서 밝게 가로등을 켤 수 없다는 걸 알았다."}, "w-yoodoyoung-kirby": {"line": "평소에 좋아하는 커비 게임을 직접 만들어보았습니다.", "plain": true}, "w-leewoohyun": {"line": "집에서 애완동물을 키우는데 동물들마다 해줘야 하는 일을 까먹을 때가 있어서 오늘 해야 할 일을 알려주는 앱을 만들었어요.", "plain": true}};
 function openWork(i){
   const f=frames[i];if(!f)return;current=i;const w=f.work,r=f.room,yid=youtubeId(w.youtube),vs=videoSrc(w);
   keys.clear();
@@ -1399,9 +1455,9 @@ function openWork(i){
   if(link)acts.push(`<a class="btn main" href="${esc(link)}" target="_blank" rel="noopener">${linkLabel(r.kind)} ↗</a>`);
   if(yid&&!vs)acts.push(`<a class="btn" href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>`);
   document.getElementById("mActions").innerHTML=acts.join("");openCheer(w);
-  veil.hidden=false;document.getElementById("modalClose").focus();drawMap();
+  bgm.hold("work",true);veil.hidden=false;document.getElementById("modalClose").focus();drawMap();
 }
-function closeWork(){if(veil.hidden)return;closeCheer();veil.hidden=true;document.getElementById("mStage").innerHTML="";freeSeekUrls();host.focus();}
+function closeWork(){if(veil.hidden)return;closeCheer();veil.hidden=true;bgm.hold("work",false);document.getElementById("mStage").innerHTML="";freeSeekUrls();host.focus();}
 document.getElementById("modalClose").onclick=closeWork;
 veil.addEventListener("click",e=>{if(e.target===veil)closeWork();});
 document.getElementById("mPrev").onclick=()=>{closeWork();goFrame(current-1,true);};
@@ -1509,7 +1565,7 @@ document.getElementById("adminRooms").addEventListener("click",async e=>{
 });
 function route(){
   const want=location.hash==="#admin";
-  adminPage.hidden=!want;
+  adminPage.hidden=!want;bgm.hold("admin",want);
   if(!want){host.focus();return;}
   closeWork();closeDrawer();closeLetter();keys.clear();
   const gate=document.getElementById("adminGate"),body=document.getElementById("adminBody");
