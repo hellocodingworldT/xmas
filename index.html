@@ -2020,8 +2020,11 @@ function step(){
 }
 
 // Wait (briefly) for the fonts so painted signs and captions use them, then build and start.
-const fontsReady=document.fonts?Promise.all([document.fonts.load('40px "Jua"'),document.fonts.load('20px "Noto Sans KR"')]):Promise.resolve();
-Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{
+// Korean web fonts come in many small pieces, so name every text that gets painted, or some letters fall back to another font.
+const PAINTED_TEXT=[ACADEMY.event,ACADEMY.name,DATA.teacher?.name||"선생님",...ROOMS.map(r=>r.name),
+  ...WORKS.flatMap(w=>[w.title,shownName(w),w.grade,w.badge||""]),"발표 영상 2개 준비 중 · ○ !"].join(" ");
+const fontsReady=document.fonts?Promise.all(['40px "Jua"','20px "Noto Sans KR"','600 20px "Noto Sans KR"'].map(f=>document.fonts.load(f,PAINTED_TEXT))):Promise.resolve();
+Promise.race([fontsReady,new Promise(r=>setTimeout(r,5000))]).catch(()=>{}).then(()=>{
   buildWorld();
   document.getElementById("loading").remove();
   requestAnimationFrame(step);
