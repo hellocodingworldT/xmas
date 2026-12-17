@@ -260,6 +260,10 @@ body.touch .help{display:none}
 }
 @media (prefers-reduced-motion:reduce){.drawer,.toast,.bar i{transition:none}}
 @media (max-width:480px){ /* phones: keep the name chip to two short lines */
+  .paper{margin:10px;padding:24px 18px 20px}
+  .paper h2{font-size:20px}
+  .lbody{font-size:14.5px;line-height:1.85}.lbody .lb{display:none} /* the letter's lines flow as paragraphs instead of breaking mid-sentence */
+  .sign{font-size:14.5px}
   .title-chip em{display:none}
   .title-chip{max-width:calc(100vw - 196px)}
 }
@@ -368,7 +372,7 @@ body.touch .help{display:none}
   <h3>💌 응원 메시지 <small id="mCnt"></small></h3>
   <ul class="cmts" id="mCmts"></ul>
   <form id="mForm" autocomplete="off">
-    <p class="who" id="mWho" hidden><b id="mWhoName"></b> 이름으로 남겨요 <button type="button" class="link" id="mChange">바꾸기</button></p>
+    <p class="who" id="mMe" hidden><b id="mMeName"></b> 이름으로 남겨요 <button type="button" class="link" id="mChange">바꾸기</button></p>
     <div class="ident" id="mIdent">
       <label>이름 <input id="mName" maxlength="20" placeholder="예: 엄마, 할머니, 친구 이름"></label>
       <label>비밀번호 <input id="mPw" type="password" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="숫자 4자리"></label>
@@ -513,7 +517,8 @@ body.touch .help{display:none}
   </div>
 </div>
 
-<script type="application/json" id="exhibit-data">{
+<script type="application/json" id="exhibit-data">
+{
  "academy": {
   "name": "헬로코딩월드",
   "event": "제2회 헬로코딩월드 크리에이터 대회"
@@ -593,6 +598,16 @@ body.touch .help{display:none}
    "desc": "",
    "videoAsset": "f5ad94b749d6f620ae39ed49cd613ca1",
    "thumbAsset": "3b277d5c317f8e8513aa3c4ad1ad0894"
+  },
+  {
+   "id": "w-hamyuil",
+   "room": "game",
+   "title": "고양이 미로 탈출",
+   "student": "함유일",
+   "grade": "",
+   "desc": "수업 시간에 배운 고양이 미로가 재미있어서 25스테이지까지 만들어 보았습니다.",
+   "videoAsset": "a1e9b72930d9d270fabe5a3b6bc6c79c",
+   "thumbAsset": "b386c011398ac604991d8d3c5243a563"
   },
   {
    "id": "w-kimriel",
@@ -768,7 +783,8 @@ body.touch .help{display:none}
    "thumbAsset": "9b3255eddd75bbc893ba49b7146f726d"
   }
  ]
-}</script>
+}
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
@@ -891,7 +907,7 @@ function makePoster(work,img){
     ctx.fillStyle="rgba(255,255,255,.16)";for(let i=0;i<9;i++)snowflake(ctx,W*(.5+.055*i),H*(.12+.11*((i*7)%4)),14+((i*5)%4)*7);
     drawMotif(ctx,W,H,room.kind);
     ctx.fillStyle="#fff";ctx.textAlign="right";fitText(ctx,work.title,W*0.5,52,DISPLAY);ctx.fillText(work.title,W-40,H-56);
-    ctx.font=`26px ${BODY}`;ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillText(`${shownName(work)} · ${work.grade}`,W-40,H-20);
+    ctx.font=`26px ${BODY}`;ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillText(`${shownName(work)}${work.grade?" · "+work.grade:""}`,W-40,H-20);
     ctx.textAlign="left";
   }
   const hasMedia=videoSrc(work)||demoSrc(work)||youtubeId(work.youtube);
@@ -906,7 +922,7 @@ function makeCaption(work){
   const W=800,H=140,c=document.createElement("canvas");c.width=W;c.height=H;const ctx=c.getContext("2d");
   ctx.fillStyle="#fff8ec";ctx.fillRect(0,0,W,H);ctx.textAlign="center";ctx.fillStyle="#2b2b2b";
   fitText(ctx,work.title,W-60,52,DISPLAY);ctx.fillText(work.title,W/2,68);
-  ctx.font=`28px ${BODY}`;ctx.fillStyle="#6b6458";ctx.fillText(`${shownName(work)} · ${work.grade}`,W/2,112);
+  ctx.font=`28px ${BODY}`;ctx.fillStyle="#6b6458";ctx.fillText(`${shownName(work)}${work.grade?" · "+work.grade:""}`,W/2,112);
   return c;
 }
 function makeSign(text,color,w=1024,h=150,size=84){
@@ -1284,7 +1300,7 @@ function renderList(){const q=search.value.trim().toLowerCase();
   const html=rooms.map(r=>{const items=frames.filter(f=>f.room.id===r.id&&(!q||(f.work.title+f.work.student+f.work.grade).toLowerCase().includes(q)));
     if(!items.length)return "";
     return `<div class="group"><h3><i style="background:${esc(r.color)}"></i>${esc(r.name)} <small>${items.length}/${capOf(r.id)}</small></h3>${items.map(f=>
-    `<button class="item" data-i="${frames.indexOf(f)}"><b>${esc(f.work.title)}</b><span>${esc(shownName(f.work))} · ${esc(f.work.grade)}${f.work.example?" · 예시":""}</span></button>`).join("")}</div>`;}).join("");
+    `<button class="item" data-i="${frames.indexOf(f)}"><b>${esc(f.work.title)}</b><span>${esc(shownName(f.work))}${f.work.grade?" · "+esc(f.work.grade):""}${f.work.example?" · 예시":""}</span></button>`).join("")}</div>`;}).join("");
   list.innerHTML=html||(q?`<p class="empty">“${esc(search.value)}”에 맞는 작품이 없어요. 작품 이름이나 학생 이름으로 찾아보세요.</p>`:`<p class="empty">아직 걸린 작품이 없어요.</p>`);}
 list.addEventListener("click",e=>{const b=e.target.closest(".item");if(!b)return;closeDrawer();goFrame(+b.dataset.i,true);});
 search.addEventListener("input",renderList);
@@ -1447,17 +1463,17 @@ document.getElementById("mStk").addEventListener("click",e=>{
 function fillMe(){
   const me=myInfo(),known=!!(me.name&&me.pw);
   document.getElementById("mName").value=me.name||"";document.getElementById("mPw").value=me.pw||"";
-  document.getElementById("mWho").hidden=!known;document.getElementById("mIdent").hidden=known;
-  if(known)document.getElementById("mWhoName").textContent=me.name;
+  document.getElementById("mMe").hidden=!known;document.getElementById("mIdent").hidden=known;
+  if(known)document.getElementById("mMeName").textContent=me.name;
 }
 document.getElementById("mChange").addEventListener("click",()=>{
-  document.getElementById("mWho").hidden=true;document.getElementById("mIdent").hidden=false;document.getElementById("mName").focus();
+  document.getElementById("mMe").hidden=true;document.getElementById("mIdent").hidden=false;document.getElementById("mName").focus();
 });
 document.getElementById("mForm").addEventListener("submit",e=>{
   e.preventDefault();if(!cheerW)return;
   const w=cheerW,name=document.getElementById("mName").value.trim().slice(0,20),pw=document.getElementById("mPw").value.trim(),text=document.getElementById("mText").value.trim().slice(0,200);
   const msg=document.getElementById("mMsg"),btn=document.getElementById("mSend"),teacher=TEACHER_NAME.test(name);
-  const showIdent=()=>{document.getElementById("mWho").hidden=true;document.getElementById("mIdent").hidden=false;};
+  const showIdent=()=>{document.getElementById("mMe").hidden=true;document.getElementById("mIdent").hidden=false;};
   const bad=!name?"이름을 적어 주세요.":!teacher&&!/^\d{4}$/.test(pw)?"비밀번호는 숫자 4자리로 적어 주세요.":teacher&&!pw?"선생님 비밀번호를 적어 주세요.":cheerProblem(name,text);
   if(bad){msg.textContent=bad;msg.className="err";if(!name||!pw||bad.includes("비밀번호"))showIdent();return;}
   btn.disabled=true;msg.className="";msg.textContent="올리는 중이에요…";
@@ -1501,13 +1517,13 @@ document.getElementById("mCmts").addEventListener("click",e=>{
 });
 loadCheer();
 
-const STORIES={"w-leeyongdae": {"sdg": ["4. 양질의 교육"], "line": "공부를 정해진 시간만큼 하면 간식을 주는 기계를 만들었습니다."}, "w-yootaerin": {"sdg": ["3. 건강과 웰빙"], "line": "평소에 공부를 할 때 체계적으로 시간을 관리하기가 어려워서 이 프로젝트를 만들게 되었습니다."}, "w-leeseoyun": {"sdg": ["3. 건강과 웰빙", "17. 목표 달성을 위한 파트너십"], "line": "동생이 포켓몬 카드를 많이 모으는데 종류 별로 몇 개 있는지도 모르고 굴러다니는 포켓몬 카드가 많아서 몇 개 있는지 정리해주려는 목적으로 이 프로젝트를 하게 되었습니다."}, "w-kimjaeyul": {"sdg": ["10. 불평등 감소", "14. 수생태계 보전"], "line": "사진을 찍으면 무슨 물고기인지 알려주고 저장해주는 앱을 만들면 좋겠다고 생각했습니다."}, "w-choijieun": {"sdg": ["12. 책임 있는 소비와 생산", "17. 목표 달성을 위한 파트너십"], "line": "햄스터 유기 사건이 너무 많고 작다고 해서 생명임에도 구매가 쉬워 더욱 버리는 것도 쉬워서 그 일들을 조금이라도 고치고 작은 생명도 소중하다는 것을 알려주기 위해 햄스터 키우기 게임을 만들었습니다."}, "w-jangeunhyuk": {"sdg": ["3. 건강과 웰빙"], "line": "이 프로그램을 통해서 운동을 너무 지나치게 하는 친구들은 운동시간을 조절하고 운동을 너무 적게 하는 친구들은 운동시간을 늘릴 수 있었으면 좋겠습니다."}, "w-choidonggyun": {"sdg": ["8. 양질의 일자리와 경제성장", "9. 산업, 혁신, 사회기반 시설"], "line": "농사를 지을 때 씨를 심는 게 너무 번거로워서 빈 땅에 자동으로 씨를 심을 수 있는 장치를 만들고 싶었습니다."}, "ex1": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "쉼터나 밀폐된 공간에서는 담배를 안 피면 좋겠다는 마음으로 게임을 만들었습니다."}, "w-hyeonkangwoo": {"sdg": ["10. 불평등 감소", "11. 지속가능한 도시와 지역사회"], "line": "내가 그네 타는 것을 좋아하는데 앞 사람이 그네를 너무 오래 타서 그네를 못 탔던 경험이 있습니다. 그래서 시간이 지나면 알람을 주는 타이머 그네를 만들었습니다."}, "w-kimeungyeol": {"sdg": ["3. 건강과 웰빙"], "line": "밤에 잠을 자다가 밖에서 컵이 깨지는 소리가 들려서 나가보니 우리 집 고양이가 컵을 깬 일이 있었습니다. 그래서 고양이가 다가오면 선풍기가 틀어져서 다가오지 못하게 하는 기계를 만들었습니다."}, "w-leejiho": {"sdg": ["13. 기후행동", "14. 수생태계 보전"], "line": "전 세계가 요즘에 지구 온난화가 심해서 일회용품 사용을 줄이려고 이 프로젝트를 만들었습니다. 정수기에 종이컵을 가져가면 물이 나오지 않고 텀블러나 머그컵을 가져가면 물이 나옵니다."}, "w-kimriel": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "우리 모두가 쓰레기를 바르게 버리는 세상을 만들기 위해 이 지니어스 쓰레기통을 만들었습니다."}, "w-joyejun": {"sdg": ["3. 건강과 웰빙", "16. 평화, 정의, 강력한 제도"], "line": "내가 키우는 강아지를 주인공으로 하는 게임을 만들고 싶었습니다. 왜냐하면 이 게임을 하면서 동물을 더 사랑할 수 있을 것 같았기 때문입니다."}, "w-johaesang": {"sdg": ["4. 양질의 교육", "11. 지속가능한 도시와 지역사회"], "line": "내가 다니는 도서관이 시끄러워서 조용히 책을 볼 수 있게 하고 싶었습니다. 소리 크기를 측정해서 옆에 있는 마이크로비트에 전송합니다."}, "w-songeunchae": {"sdg": ["3. 건강과 웰빙"], "line": "운동을 재미있게 할 수 있는 게임을 만들고 싶었습니다. 게임이 재미있어서 운동을 매일매일 하면 건강할 것 같았습니다."}, "ex5": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "횡단보도에서 아이나 장애인이 신호등 앞에 있을 때는 자동차가 더 조심하라는 의미로 노란불 대신 분홍색 불이 켜지도록 만들었습니다."}, "w-wonchanyoung": {"sdg": ["6. 깨끗한 물과 위생"], "line": "사람들이 손을 깨끗이 씻어서 사람들이 감기와 독감 같은 질병을 예방 할 수 있으면 좋겠습니다."}, "ex3": {"sdg": ["14. 수생태계 보전"], "line": "사람들이 우리나라에서 사는 토종 물고기에 대하여 잘 모르는 게 아쉬웠습니다."}, "w-baekunhyuk": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "밤에 놀이터에서 노는데 너무 어두워서 불편했습니다. 알고 보니 저층부 아파트에 사는 사람들이 눈이 부시는 문제가 있어서 밝게 가로등을 켤 수 없다는 걸 알게 되었습니다. 그래서 가로등이 켜지면서 가리막이 펼쳐지도록 만들었습니다."}, "w-yoodoyoung-kirby": {"line": "평소에 좋아하는 커비 게임을 직접 만들어보았습니다.", "plain": true}, "w-leewoohyun": {"line": "집에서 애완동물을 키우는데 동물들마다 해줘야 하는 일을 까먹을 때가 있어서 오늘 해야 할 일을 알려주는 앱을 만들었어요.", "plain": true}};
+const STORIES={"w-leeyongdae": {"sdg": ["4. 양질의 교육"], "line": "공부를 정해진 시간만큼 하면 간식을 주는 기계를 만들었습니다."}, "w-yootaerin": {"sdg": ["3. 건강과 웰빙"], "line": "평소에 공부를 할 때 체계적으로 시간을 관리하기가 어려워서 이 프로젝트를 만들게 되었습니다."}, "w-leeseoyun": {"sdg": ["3. 건강과 웰빙", "17. 목표 달성을 위한 파트너십"], "line": "동생이 포켓몬 카드를 많이 모으는데 종류 별로 몇 개 있는지도 모르고 굴러다니는 포켓몬 카드가 많아서 몇 개 있는지 정리해주려는 목적으로 이 프로젝트를 하게 되었습니다."}, "w-kimjaeyul": {"sdg": ["10. 불평등 감소", "14. 수생태계 보전"], "line": "사진을 찍으면 무슨 물고기인지 알려주고 저장해주는 앱을 만들면 좋겠다고 생각했습니다."}, "w-choijieun": {"sdg": ["12. 책임 있는 소비와 생산", "17. 목표 달성을 위한 파트너십"], "line": "햄스터 유기 사건이 너무 많고 작다고 해서 생명임에도 구매가 쉬워 더욱 버리는 것도 쉬워서 그 일들을 조금이라도 고치고 작은 생명도 소중하다는 것을 알려주기 위해 햄스터 키우기 게임을 만들었습니다."}, "w-jangeunhyuk": {"sdg": ["3. 건강과 웰빙"], "line": "이 프로그램을 통해서 운동을 너무 지나치게 하는 친구들은 운동시간을 조절하고 운동을 너무 적게 하는 친구들은 운동시간을 늘릴 수 있었으면 좋겠습니다."}, "w-choidonggyun": {"sdg": ["8. 양질의 일자리와 경제성장", "9. 산업, 혁신, 사회기반 시설"], "line": "농사를 지을 때 씨를 심는 게 너무 번거로워서 빈 땅에 자동으로 씨를 심을 수 있는 장치를 만들고 싶었습니다."}, "ex1": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "쉼터나 밀폐된 공간에서는 담배를 안 피면 좋겠다는 마음으로 게임을 만들었습니다."}, "w-hyeonkangwoo": {"sdg": ["10. 불평등 감소", "11. 지속가능한 도시와 지역사회"], "line": "내가 그네 타는 것을 좋아하는데 앞 사람이 그네를 너무 오래 타서 그네를 못 탔던 경험이 있습니다. 그래서 시간이 지나면 알람을 주는 타이머 그네를 만들었습니다."}, "w-kimeungyeol": {"sdg": ["3. 건강과 웰빙"], "line": "밤에 잠을 자다가 밖에서 컵이 깨지는 소리가 들려서 나가보니 우리 집 고양이가 컵을 깬 일이 있었습니다. 그래서 고양이가 다가오면 선풍기가 틀어져서 다가오지 못하게 하는 기계를 만들었습니다."}, "w-leejiho": {"sdg": ["13. 기후행동", "14. 수생태계 보전"], "line": "전 세계가 요즘에 지구 온난화가 심해서 일회용품 사용을 줄이려고 이 프로젝트를 만들었습니다. 정수기에 종이컵을 가져가면 물이 나오지 않고 텀블러나 머그컵을 가져가면 물이 나옵니다."}, "w-kimriel": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "우리 모두가 쓰레기를 바르게 버리는 세상을 만들기 위해 이 지니어스 쓰레기통을 만들었습니다."}, "w-joyejun": {"sdg": ["3. 건강과 웰빙", "16. 평화, 정의, 강력한 제도"], "line": "내가 키우는 강아지를 주인공으로 하는 게임을 만들고 싶었습니다. 왜냐하면 이 게임을 하면서 동물을 더 사랑할 수 있을 것 같았기 때문입니다."}, "w-johaesang": {"sdg": ["4. 양질의 교육", "11. 지속가능한 도시와 지역사회"], "line": "내가 다니는 도서관이 시끄러워서 조용히 책을 볼 수 있게 하고 싶었습니다. 소리 크기를 측정해서 옆에 있는 마이크로비트에 전송합니다."}, "w-songeunchae": {"sdg": ["3. 건강과 웰빙"], "line": "운동을 재미있게 할 수 있는 게임을 만들고 싶었습니다. 게임이 재미있어서 운동을 매일매일 하면 건강할 것 같았습니다."}, "ex5": {"sdg": ["3. 건강과 웰빙", "11. 지속가능한 도시와 지역사회"], "line": "횡단보도에서 아이나 장애인이 신호등 앞에 있을 때는 자동차가 더 조심하라는 의미로 노란불 대신 분홍색 불이 켜지도록 만들었습니다."}, "w-wonchanyoung": {"sdg": ["6. 깨끗한 물과 위생"], "line": "사람들이 손을 깨끗이 씻어서 사람들이 감기와 독감 같은 질병을 예방 할 수 있으면 좋겠습니다."}, "ex3": {"sdg": ["14. 수생태계 보전"], "line": "사람들이 우리나라에서 사는 토종 물고기에 대하여 잘 모르는 게 아쉬웠습니다."}, "w-baekunhyuk": {"sdg": ["11. 지속가능한 도시와 지역사회"], "line": "밤에 놀이터에서 노는데 너무 어두워서 불편했습니다. 알고 보니 저층부 아파트에 사는 사람들이 눈이 부시는 문제가 있어서 밝게 가로등을 켤 수 없다는 걸 알게 되었습니다. 그래서 가로등이 켜지면서 가리막이 펼쳐지도록 만들었습니다."}, "w-yoodoyoung-kirby": {"line": "평소에 좋아하는 커비 게임을 직접 만들어보았습니다.", "plain": true}, "w-leewoohyun": {"line": "집에서 애완동물을 키우는데 동물들마다 해줘야 하는 일을 까먹을 때가 있어서 오늘 해야 할 일을 알려주는 앱을 만들었어요.", "plain": true}, "w-hamyuil": {"sdg": [], "line": "수업 시간에 배운 고양이 미로가 재미있어서 25스테이지까지 만들어 보았습니다."}};
 function openWork(i){
   const f=frames[i];if(!f)return;current=i;const w=f.work,r=f.room,yid=youtubeId(w.youtube),vs=videoSrc(w);
   keys.clear();
   const mRoom=document.getElementById("mRoom");mRoom.textContent=r.name;mRoom.style.background=r.color;
   document.getElementById("mTitle").textContent=w.title;
-  document.getElementById("mWho").textContent=`${shownName(w)} · ${w.grade}`;
+  document.getElementById("mWho").textContent=`${shownName(w)}${w.grade?" · "+w.grade:""}`;
   {const st=STORIES[w.id]||{},tag=document.getElementById("mSdg");document.getElementById("mDesc").textContent=st.line?(st.plain?st.line:"“"+st.line+"”"):(w.desc||"");tag.textContent=st.sdg&&st.sdg.length?"🏷 UN 목표 · "+st.sdg.map(x=>x.replace(/^\d+\.\s*/,"")).join(", "):"";tag.hidden=!tag.textContent;}
   const stage=document.getElementById("mStage"),ts=thumbSrc(w),ds=demoSrc(w);
   if(vs&&ds){
@@ -2021,7 +2037,13 @@ function renderLetter(){
   tabIntro.setAttribute("aria-selected",letterTab==="intro");tabLetter.setAttribute("aria-selected",letterTab==="letter");
   const src=letterTab==="intro"?INTRO:LETTER;
   document.getElementById("lTitle").textContent=src.title||"";
-  document.getElementById("lBody").textContent=src.body||"";
+  { // a line break inside a paragraph is a <br class="lb"> after a space, so on phones (where .lb is hidden) the lines flow together
+    const lb=document.getElementById("lBody");lb.textContent="";
+    (src.body||"").split(/\n{2,}/).forEach((para,pi)=>{
+      if(pi)lb.append("\n\n");
+      para.split("\n").forEach((line,li)=>{if(li){lb.append(" ");const br=document.createElement("br");br.className="lb";lb.append(br);}lb.append(line);});
+    });
+  }
   const sign=document.getElementById("lSign");sign.textContent=letterTab==="letter"?(LETTER.sign||""):"";sign.hidden=letterTab!=="letter"||!LETTER.sign;
 }
 function openLetter(tab){
