@@ -272,7 +272,7 @@ body.touch .help{display:none}
 .stk button[aria-pressed="true"]{background:var(--panel-2);border-color:var(--gold)}
 .stk button.pop{animation:stkpop .45s ease}
 @keyframes stkpop{40%{transform:scale(1.25)}100%{transform:scale(1)}}
-.cmts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto}
+.cmts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
 .cmts li{background:var(--panel-2);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
 .cmts li b{font-size:12px;color:var(--muted);font-weight:700;display:block}
 .cmts li.mine{outline:2px solid var(--gold)}
@@ -374,7 +374,7 @@ body.touch .help{display:none}
       <label>비밀번호 <input id="mPw" type="password" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="숫자 4자리"></label>
       <small>비밀번호는 내 댓글을 고치거나 지울 때 써요. 이 기기가 기억해 둘게요.</small>
     </div>
-    <label class="txt">댓글 <textarea id="mText" maxlength="200" rows="2" placeholder="친구에게 응원 한마디를 남겨 주세요!"></textarea></label>
+    <label class="txt">댓글 <textarea id="mText" maxlength="500" rows="2" placeholder="친구에게 응원 한마디를 남겨 주세요!"></textarea></label>
     <div class="row"><span id="mMsg" role="status"></span><button class="btn main" id="mSend" type="submit">남기기</button></div>
   </form>
 </section>
@@ -1455,7 +1455,7 @@ document.getElementById("mChange").addEventListener("click",()=>{
 });
 document.getElementById("mForm").addEventListener("submit",e=>{
   e.preventDefault();if(!cheerW)return;
-  const w=cheerW,name=document.getElementById("mName").value.trim().slice(0,20),pw=document.getElementById("mPw").value.trim(),text=document.getElementById("mText").value.trim().slice(0,200);
+  const w=cheerW,name=document.getElementById("mName").value.trim().slice(0,20),pw=document.getElementById("mPw").value.trim(),text=document.getElementById("mText").value.trim().slice(0,500);
   const msg=document.getElementById("mMsg"),btn=document.getElementById("mSend"),teacher=TEACHER_NAME.test(name);
   const showIdent=()=>{document.getElementById("mWho").hidden=true;document.getElementById("mIdent").hidden=false;};
   const bad=!name?"이름을 적어 주세요.":!teacher&&!/^\d{4}$/.test(pw)?"비밀번호는 숫자 4자리로 적어 주세요.":teacher&&!pw?"선생님 비밀번호를 적어 주세요.":cheerProblem(name,text);
@@ -1480,7 +1480,7 @@ document.getElementById("mCmts").addEventListener("click",e=>{
   if(b.dataset.act==="edit"||b.dataset.act==="delete"){
     const me=myInfo(),knowPw=myComments().includes(c.id)&&me.pw,del=b.dataset.act==="delete";
     li.querySelector(".ctext").innerHTML=
-      (del?`<span class="cask">이 댓글을 지울까요?</span>`:`<textarea class="cedit" maxlength="200" rows="2" aria-label="고칠 내용">${esc(c.text)}</textarea>`)+
+      (del?`<span class="cask">이 댓글을 지울까요?</span>`:`<textarea class="cedit" maxlength="500" rows="2" aria-label="고칠 내용">${esc(c.text)}</textarea>`)+
       `<span class="crow">${knowPw?"":`<input class="cpw" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호">`}`+
       `<button type="button" class="btn main" data-act="${del?"do-delete":"do-edit"}">${del?"지우기":"고치기"}</button>`+
       `<button type="button" class="btn" data-act="cancel">취소</button></span><span class="cmsg" role="status"></span>`;
@@ -1489,7 +1489,7 @@ document.getElementById("mCmts").addEventListener("click",e=>{
   }
   if(b.dataset.act==="do-edit"||b.dataset.act==="do-delete"){
     const del=b.dataset.act==="do-delete",pwIn=li.querySelector(".cpw"),pw=pwIn?pwIn.value.trim():myInfo().pw,m=li.querySelector(".cmsg");
-    const text=del?"":li.querySelector(".cedit").value.trim().slice(0,200);
+    const text=del?"":li.querySelector(".cedit").value.trim().slice(0,500);
     const bad=!pw?"비밀번호를 적어 주세요.":del?"":cheerProblem(c.name||"",text);
     if(bad){m.textContent=bad;return;}
     b.disabled=true;m.textContent=del?"지우는 중이에요…":"고치는 중이에요…";
