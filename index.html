@@ -282,6 +282,27 @@ body.touch .help{display:none}
 #mForm .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #mMsg{font-size:12.5px;color:var(--muted)}#mMsg.err{color:var(--danger)}
 
+/* name + password + comment form, edit/delete, teacher badge */
+#mForm label{display:grid;grid-template-columns:4.6em 1fr;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+#mForm label input,#mForm label textarea{min-width:0}
+#mForm label.txt{align-items:start}#mForm label.txt{padding-top:0}
+.ident{display:flex;flex-direction:column;gap:6px}
+.ident small{padding-left:calc(4.6em + 6px)}
+.ident small,.who{font-size:12px;color:var(--muted);margin:0}
+.who b{color:var(--fg)}
+.link{font:inherit;font-size:12px;background:none;border:0;padding:0 2px;color:var(--gold);text-decoration:underline;cursor:pointer}
+.cmts li b{display:flex;align-items:center;gap:4px}
+.cact{margin-left:auto;display:flex;gap:2px}
+.cact button{font-size:12px;background:none;border:0;padding:2px 4px;cursor:pointer;opacity:.55;border-radius:6px}
+.cact button:hover,.cact button:focus-visible{opacity:1;background:var(--panel)}
+.ctext{display:block}
+.cmts li.teacher{background:#fff3d6;color:#2a2320;outline:2px solid #e3b23c}
+.cmts li.teacher b{color:#9a6a00}
+.cedit,.cpw{font:inherit;font-size:13.5px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);width:100%;box-sizing:border-box}
+.crow{display:flex;gap:6px;align-items:center;margin-top:6px}.crow .cpw{flex:1;width:auto;min-width:0}
+.crow .btn{padding:5px 12px;font-size:13px}
+.cask{font-weight:700}.cmsg{display:block;font-size:12px;color:var(--danger)}
+
 .sdg{align-self:flex-start;background:var(--panel-2);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700}
 #mDesc{line-height:1.55}
 </style>
@@ -347,8 +368,13 @@ body.touch .help{display:none}
   <h3>💌 응원 메시지 <small id="mCnt"></small></h3>
   <ul class="cmts" id="mCmts"></ul>
   <form id="mForm" autocomplete="off">
-    <input id="mName" maxlength="20" placeholder="보내는 사람 (예: 엄마, 아빠, 할머니 · 비워도 돼요)" aria-label="보내는 사람">
-    <textarea id="mText" maxlength="200" rows="2" placeholder="친구에게 응원 한마디를 남겨 주세요!" aria-label="응원 메시지"></textarea>
+    <p class="who" id="mWho" hidden><b id="mWhoName"></b> 이름으로 남겨요 <button type="button" class="link" id="mChange">바꾸기</button></p>
+    <div class="ident" id="mIdent">
+      <label>이름 <input id="mName" maxlength="20" placeholder="예: 엄마, 할머니, 친구 이름"></label>
+      <label>비밀번호 <input id="mPw" type="password" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="숫자 4자리"></label>
+      <small>비밀번호는 내 댓글을 고치거나 지울 때 써요. 이 기기가 기억해 둘게요.</small>
+    </div>
+    <label class="txt">댓글 <textarea id="mText" maxlength="200" rows="2" placeholder="친구에게 응원 한마디를 남겨 주세요!"></textarea></label>
     <div class="row"><span id="mMsg" role="status"></span><button class="btn main" id="mSend" type="submit">남기기</button></div>
   </form>
 </section>
@@ -1353,7 +1379,10 @@ function enableSeek(vid){return;
 }
 // ---------- cheer: stickers + comments (stored in the teacher's Google Sheet via Apps Script) ----------
 // Comments post at once. The teacher hides one later by ticking 숨기기 in the sheet.
-const CHEER_API="https://script.google.com/macros/s/AKfycby9TbrCK6HWkM0gPOJhHGvINKelYT-hnNTXM3EKefBK7mVmoQFSnsrqEYrvuMp8sBGJ/exec";
+// Each comment needs a name and a 4-digit password; the device remembers both, so the next comment needs only the text,
+// and the writer can edit or delete their own comment (other devices ask for the password).
+// Names with 쌤/선생 need the teacher password (Apps Script property TEACHER_PW) and get a 🎓 badge.
+const CHEER_API="https://script.google.com/macros/s/AKfycbxM_4ZKRG_CMn6RCNgDMKcF6ylWnJzqi4IdM4NtTp3b3S2K1XXA3b_c3AiR0eIMxYg6/exec";
 const STICKERS=[["heart","❤️"],["good","👍"],["smile","😊"],["wow","😮"],["clap","👏"]];
 let cheer={comments:[],stickers:{}},cheerW=null,cheerLoaded=false;
 const BAD=["씨발","시발","ㅅㅂ","ㅆㅂ","씨빨","시바","병신","ㅂㅅ","븅신","개새","새끼","ㅅㄲ","지랄","ㅈㄹ","좆","존나","졸라","ㅈㄴ","꺼져","닥쳐","미친","ㅁㅊ","등신","찐따","죽어","죽여","싸가지","fuck","shit","bitch"];
@@ -1367,6 +1396,13 @@ function cheerProblem(name,text){
   return "";
 }
 function myStickers(){try{return JSON.parse(localStorage.getItem("exhibit-stickers")||"{}");}catch{return {};}}
+const TEACHER_NAME=/쌤|선생/;
+function myInfo(){try{return JSON.parse(localStorage.getItem("exhibit-me")||"{}");}catch{return {};}}
+function saveInfo(name,pw){try{localStorage.setItem("exhibit-me",JSON.stringify({name,pw}));}catch{}}
+const CHEER_ERR={name:"이름을 적어 주세요.",pwformat:"비밀번호는 숫자 4자리로 적어 주세요.",teacher:"'쌤', '선생님' 이름은 선생님 비밀번호가 있어야 쓸 수 있어요.",
+  pw:"비밀번호가 맞지 않아요.",locked:"비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해 주세요.",gone:"이미 지워진 댓글이에요.",
+  bad:"고운 말로 다시 써 주세요 🙂",phone:"전화번호는 남길 수 없어요.",addr:"주소는 남길 수 없어요.",link:"링크나 이메일은 남길 수 없어요.",empty:"내용을 적어 주세요."};
+const cheerErr=e=>CHEER_ERR[e.message]||"잠시 후 다시 시도해 주세요.";
 function myComments(){try{return JSON.parse(localStorage.getItem("exhibit-my-comments")||"[]");}catch{return [];}}
 function cheerPost(body){
   // text/plain keeps this a "simple" request, so Apps Script needs no CORS preflight
@@ -1384,16 +1420,19 @@ function renderCheer(){
   const counts=cheer.stickers[w.id]||{},mine=myStickers();
   document.getElementById("mStk").innerHTML=STICKERS.map(([k,e])=>{const on=!!mine[w.id+"/"+k];
     return `<button type="button" data-k="${k}" aria-pressed="${on}" aria-label="${e} 스티커 ${counts[k]||0}개">${e}<b>${counts[k]||0}</b></button>`;}).join("");
-  const mineIds=myComments(),list=cheer.comments.filter(c=>c.work===w.id).sort((a,b)=>b.ts-a.ts);
+  // teacher comments stay on top, then the newest first
+  const mineIds=myComments(),list=cheer.comments.filter(c=>c.work===w.id).sort((a,b)=>(b.teacher-a.teacher)||(b.ts-a.ts));
   document.getElementById("mCnt").textContent=list.length?list.length+"개":"";
   document.getElementById("mCmts").innerHTML=list.length?list.map(c=>{const d=new Date(c.ts);
-    return `<li class="${mineIds.includes(c.id)?"mine":""}"><b>${esc(c.name||"익명")} · ${d.getMonth()+1}/${d.getDate()}</b>${esc(c.text)}</li>`;}).join("")
+    return `<li data-id="${esc(c.id)}" class="${mineIds.includes(c.id)?"mine":""} ${c.teacher?"teacher":""}"><b>${c.teacher?"🎓 ":""}${esc(c.name||"익명")} · ${d.getMonth()+1}/${d.getDate()}`+
+      `<span class="cact"><button type="button" data-act="edit" aria-label="고치기">✏️</button><button type="button" data-act="delete" aria-label="지우기">🗑️</button></span></b>`+
+      `<span class="ctext">${esc(c.text)}</span></li>`;}).join("")
     :`<li class="none">${cheerLoaded?"첫 번째 응원 메시지를 남겨 주세요!":"응원 메시지를 불러오는 중이에요…"}</li>`;
 }
 function openCheer(w){
   const box=document.getElementById("mCheer");if(!CHEER_API){box.hidden=true;return;}
   cheerW=w;box.hidden=false;const m=document.getElementById("mMsg");m.textContent="";m.className="";
-  document.getElementById("mText").value="";renderCheer();
+  document.getElementById("mText").value="";fillMe();renderCheer();
 }
 function closeCheer(){cheerW=null;}
 document.getElementById("mStk").addEventListener("click",e=>{
@@ -1404,19 +1443,61 @@ document.getElementById("mStk").addEventListener("click",e=>{
   const nb=document.querySelector(`#mStk [data-k="${k}"]`);if(nb)nb.classList.add("pop");
   cheerPost({type:"sticker",work:w.id,kind:k}).catch(()=>{});
 });
+// the remembered name and password: shown as "이름으로 쓰는 중 · 바꾸기" so the next comment needs only the text
+function fillMe(){
+  const me=myInfo(),known=!!(me.name&&me.pw);
+  document.getElementById("mName").value=me.name||"";document.getElementById("mPw").value=me.pw||"";
+  document.getElementById("mWho").hidden=!known;document.getElementById("mIdent").hidden=known;
+  if(known)document.getElementById("mWhoName").textContent=me.name;
+}
+document.getElementById("mChange").addEventListener("click",()=>{
+  document.getElementById("mWho").hidden=true;document.getElementById("mIdent").hidden=false;document.getElementById("mName").focus();
+});
 document.getElementById("mForm").addEventListener("submit",e=>{
   e.preventDefault();if(!cheerW)return;
-  const w=cheerW,name=document.getElementById("mName").value.trim().slice(0,20),text=document.getElementById("mText").value.trim().slice(0,200);
-  const msg=document.getElementById("mMsg"),btn=document.getElementById("mSend"),bad=cheerProblem(name,text);
-  if(bad){msg.textContent=bad;msg.className="err";return;}
+  const w=cheerW,name=document.getElementById("mName").value.trim().slice(0,20),pw=document.getElementById("mPw").value.trim(),text=document.getElementById("mText").value.trim().slice(0,200);
+  const msg=document.getElementById("mMsg"),btn=document.getElementById("mSend"),teacher=TEACHER_NAME.test(name);
+  const showIdent=()=>{document.getElementById("mWho").hidden=true;document.getElementById("mIdent").hidden=false;};
+  const bad=!name?"이름을 적어 주세요.":!teacher&&!/^\d{4}$/.test(pw)?"비밀번호는 숫자 4자리로 적어 주세요.":teacher&&!pw?"선생님 비밀번호를 적어 주세요.":cheerProblem(name,text);
+  if(bad){msg.textContent=bad;msg.className="err";if(!name||!pw||bad.includes("비밀번호"))showIdent();return;}
   btn.disabled=true;msg.className="";msg.textContent="올리는 중이에요…";
-  cheerPost({type:"comment",work:w.id,title:w.title,name,text}).then(d=>{
-    cheer.comments.push({id:d.id,work:w.id,name:d.name||name,text:d.text||text,ts:d.ts||Date.now()});
+  cheerPost({type:"comment",work:w.id,title:w.title,name,pw,text}).then(d=>{
+    saveInfo(name,pw);if(cheerW===w)fillMe();
+    cheer.comments.push({id:d.id,work:w.id,name:d.name||name,text:d.text||text,ts:d.ts||Date.now(),teacher:!!d.teacher});
     const ids=myComments();ids.push(d.id);try{localStorage.setItem("exhibit-my-comments",JSON.stringify(ids.slice(-50)));}catch{}
     document.getElementById("mText").value="";msg.textContent="고마워요! 응원 메시지가 올라갔어요 🎄";
     if(cheerW===w)renderCheer();
-  }).catch(err=>{msg.className="err";msg.textContent=/^(bad|phone|addr|link)$/.test(err.message)?"이 내용은 남길 수 없어요. 다시 써 주세요.":"잠시 후 다시 시도해 주세요.";})
+  }).catch(err=>{msg.className="err";msg.textContent=cheerErr(err);if(/^(name|pwformat|teacher)$/.test(err.message))showIdent();})
     .finally(()=>{btn.disabled=false;});
+});
+// edit / delete: an inline box in the comment. My own comment on this device uses the remembered password;
+// otherwise (another device, or the teacher) the box asks for it.
+document.getElementById("mCmts").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!cheerW)return;
+  const li=b.closest("li[data-id]");if(!li)return;
+  const c=cheer.comments.find(x=>x.id===li.dataset.id);if(!c)return;
+  if(b.dataset.act==="cancel"){renderCheer();return;}
+  if(b.dataset.act==="edit"||b.dataset.act==="delete"){
+    const me=myInfo(),knowPw=myComments().includes(c.id)&&me.pw,del=b.dataset.act==="delete";
+    li.querySelector(".ctext").innerHTML=
+      (del?`<span class="cask">이 댓글을 지울까요?</span>`:`<textarea class="cedit" maxlength="200" rows="2" aria-label="고칠 내용">${esc(c.text)}</textarea>`)+
+      `<span class="crow">${knowPw?"":`<input class="cpw" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호">`}`+
+      `<button type="button" class="btn main" data-act="${del?"do-delete":"do-edit"}">${del?"지우기":"고치기"}</button>`+
+      `<button type="button" class="btn" data-act="cancel">취소</button></span><span class="cmsg" role="status"></span>`;
+    (li.querySelector(".cedit")||li.querySelector(".cpw")||li.querySelector("[data-act^=do]")).focus();
+    return;
+  }
+  if(b.dataset.act==="do-edit"||b.dataset.act==="do-delete"){
+    const del=b.dataset.act==="do-delete",pwIn=li.querySelector(".cpw"),pw=pwIn?pwIn.value.trim():myInfo().pw,m=li.querySelector(".cmsg");
+    const text=del?"":li.querySelector(".cedit").value.trim().slice(0,200);
+    const bad=!pw?"비밀번호를 적어 주세요.":del?"":cheerProblem(c.name||"",text);
+    if(bad){m.textContent=bad;return;}
+    b.disabled=true;m.textContent=del?"지우는 중이에요…":"고치는 중이에요…";
+    cheerPost({type:del?"delete":"edit",work:c.work,id:c.id,pw,text}).then(d=>{
+      if(del)cheer.comments=cheer.comments.filter(x=>x.id!==c.id);else c.text=d.text||text;
+      renderCheer();showToast(del?"댓글을 지웠어요":"댓글을 고쳤어요","#2a2320");
+    }).catch(err=>{m.textContent=cheerErr(err);b.disabled=false;});
+  }
 });
 loadCheer();
 
